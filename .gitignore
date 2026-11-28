@@ -26,12 +26,16 @@ credentials.json
 *.p12
 *.pfx
 
-# Datasets and archives are retained locally, not uploaded
-/datasets/raw/
-/datasets/processed/
+# Research data and archives are retained locally, not uploaded
+/datasets/
+/notebooks/
+/scripts/
+/assets/reference/
 *.zip
 
-# Training and evaluation outputs
+# Research documentation and generated outputs
+/docs/*
+!/docs/DEPLOYMENT_READINESS.md
 /outputs/*
 !/outputs/.gitkeep
 /M5_Project_Sync/
@@ -40,6 +44,7 @@ credentials.json
 /models/*.pt
 !/models/best.pt
 !/models/yolo11n.pt
+/models/.gitkeep
 
 # Temporary and operating-system files
 *.tmp

@@ -33,7 +33,7 @@ The ignore rules retain local files while excluding them from Git:
 - `.env*`, Streamlit secrets, credential files, and private-key files.
 - Local `.kilo/` and `.vscode/` settings.
 
-The small sample images under `datasets/images/` and UI assets under `assets/` remain available to the project. No local files are removed by these rules.
+The UI background at `assets/forest_background.jpg` is retained. Research datasets and reference mockups are not tracked; the application does not need them at runtime. Ignore rules only affect Git and do not delete local files.
 
 ## Dependency and verification notes
 
