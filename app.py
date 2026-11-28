@@ -265,6 +265,7 @@ def _init_state() -> None:
         # UI state
         "sidebar_model_path": str(DEFAULT_MODEL_PATH),
         "input_mode": "upload",
+        "uploader_generation": 0,
         "camera_file": None,
         "camera_error": None,
         "camera_confirmed": False,
@@ -302,6 +303,32 @@ def _clear_image_state() -> None:
     st.session_state.stage_timings = {}
     st.session_state.enhancement_cache_key = None
     _clear_detection_results()
+
+
+def _reset_uploader() -> None:
+    st.session_state.uploader_generation += 1
+
+
+def _uploader_widget_key() -> str:
+    return f"uploader_{st.session_state.uploader_generation}"
+
+
+def _cancel_upload() -> None:
+    st.session_state.screen = "upload"
+    _reset_uploader()
+    _clear_image_state()
+    st.session_state.camera_file = None
+    st.session_state.camera_confirmed = False
+    st.session_state.camera_error = None
+    st.session_state.reviewed = False
+    st.session_state.review_notes = ""
+    st.session_state.review_notes_input = ""
+    st.session_state.review_cb = False
+
+
+def _on_input_mode_change() -> None:
+    if st.session_state.input_mode_radio == "camera":
+        _reset_uploader()
 
 
 def _current_detection_signature() -> tuple | None:
@@ -360,9 +387,9 @@ def _apply_pending_sidebar_reset() -> None:
     if not st.session_state.sidebar_reset_pending:
         return
 
-    for key in ("uploader", "camera_input"):
-        if key in st.session_state:
-            del st.session_state[key]
+    _reset_uploader()
+    if "camera_input" in st.session_state:
+        del st.session_state["camera_input"]
 
     widget_defaults = {
         "sidebar_model_radio": next(iter(_MODEL_OPTIONS)),
@@ -544,6 +571,7 @@ def _download_zip() -> bytes:
 def _reset_analysis() -> None:
     """Clear current analysis and return to upload screen."""
     st.session_state.screen = "upload"
+    _reset_uploader()
     _clear_image_state()
     st.session_state.confidence = CONFIDENCE_THRESHOLD
     st.session_state.iou = IOU_THRESHOLD
@@ -908,6 +936,7 @@ def _render_upload_screen():
         format_func=lambda x: "📁 Unggah Gambar" if x == "upload" else "📷 Kamera / Webcam",
         index=0 if st.session_state.input_mode == "upload" else 1,
         key="input_mode_radio",
+        on_change=_on_input_mode_change,
         horizontal=True,
     )
     st.session_state.input_mode = input_mode
@@ -929,7 +958,7 @@ def _render_upload_screen():
             type=SUPPORTED_IMAGE_TYPES,
             accept_multiple_files=False,
             label_visibility="collapsed",
-            key="uploader",
+            key=_uploader_widget_key(),
         )
         if uploaded_file is not None:
             source_file = uploaded_file
@@ -939,7 +968,6 @@ def _render_upload_screen():
             st.session_state.camera_error = None
 
     else:
-        st.session_state.uploader = None
         try:
             camera_file = st.camera_input(
                 "Ambil foto dengan kamera",
@@ -1058,11 +1086,7 @@ def _render_upload_screen():
                 st.session_state.screen = "analisis"
                 st.rerun()
         with col_back:
-            if st.button("Batal", key="btn_cancel_upload"):
-                st.session_state.uploader = None
-                st.session_state.camera_file = None
-                st.session_state.camera_confirmed = False
-                st.rerun()
+            st.button("Batal", key="btn_cancel_upload", on_click=_cancel_upload)
     else:
         st.markdown('<div class="section-title">Alur pemrosesan</div>', unsafe_allow_html=True)
         _render_workflow_steps()
@@ -1229,13 +1253,7 @@ def _render_analysis_screen():
                     st.session_state.screen = "hasil"
                     st.rerun()
     with col_back:
-        if st.button("Ganti gambar", key="btn_back_upload"):
-            st.session_state.screen = "upload"
-            _clear_image_state()
-            st.session_state.uploader = None
-            st.session_state.camera_file = None
-            st.session_state.camera_confirmed = False
-            st.rerun()
+        st.button("Ganti gambar", key="btn_back_upload", on_click=_cancel_upload)
 
 
 # ---------------------------------------------------------------------------

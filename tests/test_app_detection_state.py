@@ -53,6 +53,7 @@ class AppDetectionStateTests(unittest.TestCase):
             model_path=str(DEFAULT_MODEL_PATH),
             timings={"total_ms": 12.0},
             sidebar_reset_pending=False,
+            uploader_generation=0,
         )
 
     def test_invalidation_uses_content_and_inference_configuration(self) -> None:
