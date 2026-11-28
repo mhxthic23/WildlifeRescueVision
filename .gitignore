@@ -1,0 +1,51 @@
+# Python environments and generated caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.cache
+
+# Local settings and credentials
+.kilo/
+.vscode/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+secrets.toml
+secrets.*
+credentials/
+credentials.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Datasets and archives are retained locally, not uploaded
+/datasets/raw/
+/datasets/processed/
+*.zip
+
+# Training and evaluation outputs
+/outputs/*
+!/outputs/.gitkeep
+/M5_Project_Sync/
+
+# Keep only the models used by the application
+/models/*.pt
+!/models/best.pt
+!/models/yolo11n.pt
+
+# Temporary and operating-system files
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
