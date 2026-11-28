@@ -4,10 +4,9 @@
 torch==2.15.0+cpu
 torchvision==0.29.2+cpu
 ultralytics==8.4.214
-opencv-python==5.0.0.93
+opencv-python-headless==5.0.0.93
 numpy==2.5.4
 streamlit==1.67.0
 pillow==13.0.0
 matplotlib==3.11.2
 pandas==3.1.1
-
